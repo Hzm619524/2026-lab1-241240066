@@ -1,0 +1,76 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+left to right direction
+
+title 外卖点餐与配送系统 组件图
+
+package "表现层" {
+  [顾客端] as CustomerUI
+  [商家端] as MerchantUI
+  [配送员端] as CourierUI
+  [管理后台] as AdminUI
+}
+
+[API 网关 / 控制器] as Gateway
+
+package "业务模块" {
+  [认证与权限] as Auth
+  [店铺与菜单] as Store
+  [顾客选购] as Browse
+  [订单与支付] as Order
+  [商家履约] as Merchant
+  [配送履约] as Delivery
+  [退款与售后] as AfterSales
+  [平台管理与统计] as Admin
+}
+
+package "基础设施" {
+  database "MySQL" as DB
+  [事务/库存] as Tx
+  [模拟支付] as Pay
+  [通知] as Notify
+  [日志/备份] as Log
+}
+
+CustomerUI --> Gateway
+MerchantUI --> Gateway
+CourierUI --> Gateway
+AdminUI --> Gateway
+
+Gateway --> Auth
+Gateway --> Store
+Gateway --> Browse
+Gateway --> Order
+Gateway --> Merchant
+Gateway --> Delivery
+Gateway --> AfterSales
+Gateway --> Admin
+
+Order --> Store : 查询 SKU/库存
+Order --> Tx : 预占/释放/扣减
+Order --> Pay : 模拟支付
+Order --> Notify : 新订单通知
+Merchant --> Order : 接单/拒单/出餐
+Delivery --> Order : 取餐/送达/异常
+AfterSales --> Order : 查询原订单
+AfterSales --> Admin : 提交仲裁
+Admin --> Auth : 封禁/解封
+Admin --> Store : 店铺审核
+Admin --> Delivery : 兜底指派
+Admin --> AfterSales : 售后仲裁
+Merchant --> Store : 营业状态/菜单
+Browse --> Store : 店铺/菜品查询
+
+Auth --> DB
+Store --> DB
+Order --> DB
+Merchant --> DB
+Delivery --> DB
+AfterSales --> DB
+Admin --> DB
+Log --> DB
+@enduml

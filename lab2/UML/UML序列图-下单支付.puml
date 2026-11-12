@@ -1,0 +1,49 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+title 外卖点餐与配送系统 序列图（下单与支付）
+
+actor "顾客" as Customer
+participant "顾客端" as Web
+participant "订单服务" as OrderService
+participant "库存服务" as Inventory
+participant "模拟支付" as Payment
+participant "通知服务" as Notify
+database "数据库" as DB
+
+Customer -> Web : 提交订单（购物车、地址、clientId）
+Web -> OrderService : createOrder(cart, address, clientId)
+OrderService -> DB : 按 user+clientId 查重
+alt 已存在同一请求
+  DB --> OrderService : 已存在的订单
+  OrderService --> Web : 返回原订单（幂等）
+else 新请求
+  OrderService -> Inventory : 校验并预占库存
+  alt 库存不足
+    Inventory --> OrderService : 失败
+    OrderService --> Web : 提示售罄/库存不足
+  else 库存充足
+    Inventory --> OrderService : 预占成功
+    OrderService -> DB : 保存订单 + 价格快照\n状态=待支付
+    OrderService --> Web : 返回订单号与金额
+    Customer -> Web : 发起模拟支付
+    Web -> Payment : pay(orderNo, amount)
+    Payment -> Payment : 模拟支付处理
+    alt 支付成功
+      Payment -> OrderService : 支付回调(paymentNo)
+      OrderService -> DB : 按 paymentNo 幂等校验
+      OrderService -> Inventory : 确认扣减库存
+      OrderService -> DB : 更新订单状态=待接单
+      OrderService -> Notify : 通知商家新订单
+      OrderService --> Web : 支付成功
+      Web --> Customer : 显示“待接单”
+    else 支付失败
+      Payment --> Web : 支付失败
+      Web --> Customer : 提示重试（15 分钟内）
+      Note over Customer, DB
+        15 分钟未支付：订单转“已取消”，释放预占库存；
+        已支付订单取消：按规则转“已退款”。
+      end note
+    end
+  end
+end
+@enduml

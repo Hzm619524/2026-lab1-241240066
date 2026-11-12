@@ -1,0 +1,58 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+title 外卖点餐与配送系统 订单状态图
+
+state "待支付" as PENDING_PAYMENT
+state "待接单" as PENDING_ACCEPT
+state "备餐中" as PREPARING
+state "待取餐" as PENDING_PICKUP
+state "配送中" as DELIVERING
+state "配送异常" as DELIVERY_EXCEPTION
+state "已完成" as COMPLETED
+state "已取消" as CANCELLED
+state "已退款" as REFUNDED
+
+[*] --> PENDING_PAYMENT
+
+PENDING_PAYMENT --> PENDING_ACCEPT : 支付成功\n回调幂等
+PENDING_PAYMENT --> CANCELLED : 15 分钟未支付\n取消并释放库存
+
+PENDING_ACCEPT --> PREPARING : 商家接单
+PENDING_ACCEPT --> REFUNDED : 顾客取消 / 商家拒单 / 接单超时
+
+PREPARING --> PENDING_PICKUP : 商家出餐
+PREPARING --> REFUNDED : 商家同意取消 / 商家取消
+
+PENDING_PICKUP --> DELIVERING : 配送员取餐
+PENDING_PICKUP --> DELIVERY_EXCEPTION : 10+10 分钟无人接单
+PENDING_PICKUP --> REFUNDED : 平台同意取消
+
+DELIVERING --> COMPLETED : 配送员确认送达\n（顾客 24h 未确认自动完成）
+DELIVERING --> DELIVERY_EXCEPTION : 配送失败上报
+
+DELIVERY_EXCEPTION --> DELIVERING : 重新派单
+DELIVERY_EXCEPTION --> COMPLETED : 仲裁结案 / 重送成功
+DELIVERY_EXCEPTION --> CANCELLED : 顾客责任\n（不退款）
+DELIVERY_EXCEPTION --> REFUNDED : 配送方/商家责任\n（全额退款）
+
+COMPLETED --> COMPLETED : 售后退款\n（订单状态不变，加“已退款”标签）
+CANCELLED --> [*]
+REFUNDED --> [*]
+COMPLETED --> [*]
+
+note right of CANCELLED
+  已取消 = 关闭且不退款
+  不生成退款单
+end note
+
+note right of REFUNDED
+  已退款 = 关闭且已退款
+  必须有退款单
+  不能从“已取消”进入
+end note
+
+note bottom of COMPLETED
+  订单状态终态
+  售后走独立售后单，不改变订单状态
+end note
+@enduml

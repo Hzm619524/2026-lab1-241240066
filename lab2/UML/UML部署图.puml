@@ -1,0 +1,55 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+
+title 外卖点餐与配送系统 部署图
+
+node "用户设备" {
+  [顾客浏览器] as Customer
+  [商家浏览器] as Merchant
+  [配送员手机] as Courier
+  [管理员浏览器] as Admin
+}
+
+node "Web 服务器" {
+  [Nginx 静态资源/反向代理] as Nginx
+}
+
+node "应用服务器" {
+  [认证服务] as Auth
+  [订单服务] as Order
+  [支付服务] as Payment
+  [配送服务] as Delivery
+  [售后服务] as AfterSales
+  [统计/日志服务] as Report
+}
+
+database "MySQL 业务库" {
+  [用户/店铺/菜品/订单/支付/退款/售后/配送/日志] as Data
+}
+
+node "备份与监控" {
+  [每日全量 + 30 分钟增量备份] as Backup
+  [健康检查/日志/错误率告警] as Monitor
+}
+
+Customer --> Nginx
+Merchant --> Nginx
+Courier --> Nginx
+Admin --> Nginx
+Nginx --> Auth
+Nginx --> Order
+Nginx --> Payment
+Nginx --> Delivery
+Nginx --> AfterSales
+Nginx --> Report
+
+Auth --> Data
+Order --> Data
+Payment --> Data
+Delivery --> Data
+AfterSales --> Data
+Report --> Data
+
+Data --> Backup
+Report --> Monitor
+@enduml

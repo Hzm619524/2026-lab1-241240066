@@ -1,0 +1,244 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+title 外卖点餐与配送系统 类图
+
+class User {
+  - id: Long
+  - username: String
+  - phone: String
+  - passwordHash: String
+  - status: String
+  - createdAt: DateTime
+}
+
+class Role {
+  - id: Long
+  - code: String
+  - name: String
+}
+
+class UserRole {
+  - userId: Long
+  - roleId: Long
+}
+
+class Store {
+  - id: Long
+  - merchantId: Long
+  - name: String
+  - phone: String
+  - address: String
+  - category: String
+  - licenseNo: String
+  - legalPerson: String
+  - auditStatus: String
+  - businessStatus: String
+  - deliveryRadius: Integer
+}
+
+class StoreStaff {
+  - id: Long
+  - storeId: Long
+  - userId: Long
+  - permissions: String
+}
+
+class Category {
+  - id: Long
+  - storeId: Long
+  - name: String
+  - sort: Integer
+}
+
+class Dish {
+  - id: Long
+  - storeId: Long
+  - categoryId: Long
+  - name: String
+  - description: String
+  - status: String
+}
+
+class SKU {
+  - id: Long
+  - dishId: Long
+  - specName: String
+  - price: Decimal
+  - stock: Integer
+  - dailyStock: Integer
+  - unlimited: Boolean
+  - status: String
+}
+
+class Address {
+  - id: Long
+  - customerId: Long
+  - receiver: String
+  - phone: String
+  - province: String
+  - city: String
+  - district: String
+  - detail: String
+  - tag: String
+}
+
+class Cart {
+  - id: Long
+  - customerId: Long
+}
+
+class CartItem {
+  - id: Long
+  - cartId: Long
+  - skuId: Long
+  - quantity: Integer
+  - priceSnapshot: Decimal
+}
+
+class Order {
+  - id: Long
+  - orderNo: String
+  - customerId: Long
+  - storeId: Long
+  - addressSnapshot: String
+  - status: OrderStatus
+  - itemsAmount: Decimal
+  - packagingFee: Decimal
+  - deliveryFee: Decimal
+  - totalAmount: Decimal
+  - createdAt: DateTime
+  - paidAt: DateTime
+  - completedAt: DateTime
+  - version: Integer
+}
+
+class OrderItem {
+  - id: Long
+  - orderId: Long
+  - skuId: Long
+  - dishName: String
+  - specName: String
+  - unitPrice: Decimal
+  - quantity: Integer
+  - packagingFee: Decimal
+  - subtotal: Decimal
+}
+
+class Payment {
+  - id: Long
+  - paymentNo: String
+  - orderId: Long
+  - amount: Decimal
+  - status: String
+  - paidAt: DateTime
+}
+
+class Refund {
+  - id: Long
+  - refundNo: String
+  - orderId: Long
+  - amount: Decimal
+  - reason: String
+  - status: String
+  - createdAt: DateTime
+}
+
+class AfterSales {
+  - id: Long
+  - afterSalesNo: String
+  - orderId: Long
+  - customerId: Long
+  - reason: String
+  - status: String
+  - createdAt: DateTime
+}
+
+class Delivery {
+  - id: Long
+  - deliveryNo: String
+  - orderId: Long
+  - courierId: Long
+  - status: String
+  - pickedAt: DateTime
+  - deliveredAt: DateTime
+}
+
+class OperationLog {
+  - id: Long
+  - operatorId: Long
+  - role: String
+  - action: String
+  - objectType: String
+  - objectId: Long
+  - beforeStatus: String
+  - afterStatus: String
+  - remark: String
+  - createdAt: DateTime
+}
+
+class SystemConfig {
+  - key: String
+  - value: String
+  - description: String
+}
+
+enum OrderStatus {
+  待支付
+  待接单
+  备餐中
+  待取餐
+  配送中
+  配送异常
+  已完成
+  已取消
+  已退款
+}
+
+User "1" -- "*" UserRole
+Role "1" -- "*" UserRole
+User "1" -- "*" Store : 商家拥有
+Store "1" -- "*" StoreStaff
+User "1" -- "*" StoreStaff
+Store "1" -- "*" Category
+Category "1" -- "*" Dish
+Dish "1" -- "*" SKU
+User "1" -- "*" Address : 收货地址
+User "1" -- "1" Cart
+Cart "1" -- "*" CartItem
+CartItem "*" -- "1" SKU
+User "1" -- "*" Order : 下单
+Store "1" -- "*" Order : 接单
+Order "1" -- "*" OrderItem
+OrderItem "*" -- "1" SKU
+Order "1" -- "*" Payment
+Order "1" -- "*" Refund
+Order "1" -- "0..1" Delivery
+Delivery "*" -- "1" User : 配送员
+Order "1" -- "*" AfterSales
+Order "1" -- "*" OperationLog : 状态变更
+Order --> OrderStatus
+
+note right of Order
+  唯一：orderNo
+  快照：地址、菜品名、规格、单价、费用
+  并发：version 乐观锁
+end note
+
+note bottom of AfterSales
+  同一订单同一时间最多一条处理中售后单
+  售后退款不改变订单状态
+end note
+
+note bottom of Delivery
+  同一订单同一时间最多一条有效配送单
+end note
+
+note bottom of User
+  用户名、手机号唯一
+  一个账号可关联多个角色
+end note
+@enduml

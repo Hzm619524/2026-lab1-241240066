@@ -1,0 +1,52 @@
+@startuml
+skinparam defaultFontName "Microsoft YaHei"
+title 外卖点餐与配送系统 序列图（配送与售后）
+
+actor "配送员" as Courier
+actor "顾客" as Customer
+participant "配送服务" as DeliveryService
+participant "订单服务" as OrderService
+participant "售后服务" as AfterSales
+participant "平台管理员" as Admin
+participant "退款服务" as Refund
+database "数据库" as DB
+
+Courier -> DeliveryService : 查看配送池 / 抢单
+DeliveryService -> OrderService : 校验订单状态=待取餐
+DeliveryService -> DB : 创建配送单，绑定配送员
+DeliveryService --> Courier : 抢单成功
+Courier -> DeliveryService : 确认取餐
+DeliveryService -> OrderService : 订单状态=配送中
+Courier -> DeliveryService : 确认送达
+DeliveryService -> OrderService : 订单状态=已完成
+DeliveryService -> DB : 记录取餐/送达时间
+
+alt 配送失败
+  Courier -> DeliveryService : 上报配送异常（联系不上/地址错/餐损）
+  DeliveryService -> OrderService : 订单状态=配送异常
+  DeliveryService -> Admin : 提交平台仲裁
+  Admin -> AfterSales : 判定责任
+  alt 顾客责任
+    AfterSales -> OrderService : 订单转已取消（不退款）
+  else 配送方/商家责任
+    AfterSales -> Refund : 创建全额退款单
+    Refund -> DB : 保存退款记录
+    AfterSales -> OrderService : 订单转已退款
+  end
+end
+
+Customer -> AfterSales : 对已完成订单申请售后（附理由）
+AfterSales -> DB : 创建售后单（待处理）
+AfterSales -> Admin : 提交仲裁
+Admin -> AfterSales : 同意 / 驳回
+alt 同意退款
+  AfterSales -> Refund : 创建全额退款单
+  Refund -> DB : 保存退款单，模拟原路退回
+  AfterSales -> OrderService : 订单保持已完成，增加“已退款”标签
+  AfterSales -> DB : 售后单状态=已同意
+  AfterSales --> Customer : 退款完成通知
+else 驳回
+  AfterSales -> DB : 售后单状态=已驳回
+  AfterSales --> Customer : 驳回原因通知
+end
+@enduml
