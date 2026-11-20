@@ -8,7 +8,7 @@ https://github.com/Hzm619524/2026-lab1-241240066
 
 仓库内路径为 `lab3/`，与 `lab1/`、`lab2/` 连续管理。
 
-软件工程实验三的第一阶段原型：**Python + SQLite + Tkinter**。
+软件工程实验三的前两阶段原型：**Python + SQLite + Tkinter**。
 
 当前阶段完成：
 
@@ -18,7 +18,11 @@ https://github.com/Hzm619524/2026-lab1-241240066
 - 登录、角色选择、封禁校验；
 - 顾客自助注册；
 - 登录后的角色工作台入口；
-- 12 个认证与种子数据单元测试。
+- **顾客店铺浏览与关键词搜索**；
+- **店铺分类、菜品、SKU、价格、库存、售罄展示**；
+- **购物车：加购、数量增减、删除、清空、单店限制、费用计算**；
+- **收货地址：列表、新增、手机号/必填校验**；
+- **33 个单元测试**。
 
 ## 运行环境
 
@@ -73,6 +77,20 @@ python -m pytest
 
 ![角色工作台](docs/main_preview.png)
 
+店铺浏览：
+
+![店铺浏览](docs/store_browse_preview.png)
+
+店铺菜单与 SKU：
+
+![店铺菜单](docs/store_detail_preview.png)
+
+购物车与地址：
+
+![购物车](docs/cart_preview.png)
+
+![地址管理](docs/address_preview.png)
+
 ## 目录结构
 
 ```text
@@ -85,14 +103,23 @@ lab3/
 │   ├── models.py          # 领域 dataclass
 │   ├── security.py        # PBKDF2 密码哈希、输入校验
 │   ├── repositories/
-│   │   └── user_repo.py   # 用户/角色持久化
+│   │   ├── user_repo.py   # 用户/角色持久化
+│   │   └── catalog_repo.py# 店铺/菜单/SKU 查询
 │   ├── services/
-│   │   └── auth_service.py# 登录、注册、改密
+│   │   ├── auth_service.py    # 登录、注册、改密
+│   │   ├── catalog_service.py # 店铺浏览与菜单
+│   │   ├── cart_service.py    # 购物车与费用
+│   │   └── address_service.py # 收货地址
 │   └── ui/
-│       ├── login_window.py# 登录 + 注册对话框
-│       └── main_window.py # 按角色进入的工作台占位
+│       ├── login_window.py    # 登录 + 注册对话框
+│       ├── main_window.py     # 角色工作台与页面导航
+│       └── customer_views.py  # 店铺/菜单/购物车/地址界面
 ├── tests/
-│   └── test_auth.py
+│   ├── support.py
+│   ├── test_auth.py
+│   ├── test_catalog.py
+│   ├── test_cart.py
+│   └── test_address.py
 └── data/                  # 运行时数据库（不提交）
 ```
 
@@ -112,11 +139,9 @@ deliveries, after_sales, operation_logs, system_config
 
 按实验三计划继续实现：
 
-1. 店铺浏览、菜品与 SKU 查询；
-2. 购物车与地址；
-3. 下单、价格快照、库存预占、模拟支付；
-4. 订单状态机；
-5. 商家接单/出餐、配送、售后、管理员功能。
+1. 下单、价格快照、库存预占、模拟支付；
+2. 订单状态机；
+3. 商家接单/出餐、配送、售后、管理员功能。
 
 ## 说明
 
