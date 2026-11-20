@@ -10,11 +10,19 @@ from app.models import User
 from app.services.address_service import AddressService
 from app.services.cart_service import CartService
 from app.services.catalog_service import CatalogService
+from app.services.order_service import OrderService
 from app.ui.customer_views import (
     CartFrame,
     StoreBrowseFrame,
     StoreDetailFrame,
     configure_tree_style,
+)
+from app.ui.order_views import (
+    AdminFrame,
+    CourierFrame,
+    CustomerOrdersFrame,
+    MerchantOrdersFrame,
+    MerchantStockFrame,
 )
 
 ROLE_COLORS = {
@@ -45,6 +53,7 @@ class MainWindow(tk.Tk):
         self.catalog = CatalogService(db)
         self.cart = CartService(db)
         self.addresses = AddressService(db)
+        self.orders = OrderService(db)
         self._page: tk.Frame | None = None
         self.title(f"{self.role_label}工作台 · 金陵风味外卖系统")
         self.geometry("1100x760")
@@ -88,8 +97,12 @@ class MainWindow(tk.Tk):
         self._build_sidebar(sidebar)
         if self.role_code == "customer":
             self.show_store_browse()
+        elif self.role_code == "merchant":
+            self.show_merchant_orders()
+        elif self.role_code == "courier":
+            self.show_courier()
         else:
-            self.show_welcome()
+            self.show_admin()
 
     def _build_sidebar(self, sidebar: tk.Frame) -> None:
         tk.Label(
@@ -136,12 +149,29 @@ class MainWindow(tk.Tk):
         ).pack(fill="x", pady=(0, 18))
 
     def _navigate(self, name: str) -> None:
-        if self.role_code == "customer" and name == "店铺浏览":
-            self.show_store_browse()
-        elif self.role_code == "customer" and name == "购物车":
-            self.show_cart()
+        if self.role_code == "customer":
+            if name == "店铺浏览":
+                self.show_store_browse()
+            elif name == "购物车":
+                self.show_cart()
+            elif name == "我的订单":
+                self.show_customer_orders()
+            elif name == "售后申请":
+                self.show_customer_orders(after_sales=True)
+            else:
+                self.show_placeholder(name)
+        elif self.role_code == "merchant":
+            if name == "订单处理":
+                self.show_merchant_orders()
+            elif name in {"菜品管理", "库存管理"}:
+                self.show_merchant_stock()
+            else:
+                self.show_placeholder(name)
+        elif self.role_code == "courier":
+            self.show_courier()
         else:
-            self.show_placeholder(name)
+            tabs = {"店铺审核": 0, "用户管理": 1, "售后仲裁": 2, "统计报表": 4}
+            self.show_admin(tabs.get(name, 0))
 
     def _clear_page(self) -> None:
         if self._page is not None:
@@ -164,6 +194,26 @@ class MainWindow(tk.Tk):
     def show_cart(self) -> None:
         """Show the customer cart."""
         self._set_page(CartFrame(self.page_host, self))
+
+    def show_customer_orders(self, after_sales: bool = False) -> None:
+        """Show customer orders or the after-sales request view."""
+        self._set_page(CustomerOrdersFrame(self.page_host, self, after_sales_mode=after_sales))
+
+    def show_merchant_orders(self) -> None:
+        """Show the merchant order processing page."""
+        self._set_page(MerchantOrdersFrame(self.page_host, self))
+
+    def show_merchant_stock(self) -> None:
+        """Show the merchant stock management page."""
+        self._set_page(MerchantStockFrame(self.page_host, self))
+
+    def show_courier(self) -> None:
+        """Show the courier delivery workspace."""
+        self._set_page(CourierFrame(self.page_host, self))
+
+    def show_admin(self, initial_tab: int = 0) -> None:
+        """Show the admin tabs."""
+        self._set_page(AdminFrame(self.page_host, self, initial_tab=initial_tab))
 
     def show_placeholder(self, name: str) -> None:
         """Show a placeholder for a module implemented in a later stage."""

@@ -22,11 +22,12 @@ class CatalogItem:
     price: float
     stock: int
     unlimited: bool
+    status: str = "在售"
 
     @property
     def sold_out(self) -> bool:
         """True when the SKU cannot currently be purchased."""
-        return not self.unlimited and self.stock <= 0
+        return self.status != "在售" or (not self.unlimited and self.stock <= 0)
 
 
 class CatalogService:
@@ -62,6 +63,7 @@ class CatalogService:
                     price=float(row["price"]),
                     stock=int(row["stock"]),
                     unlimited=bool(row["unlimited"]),
+                    status=row["sku_status"],
                 )
             )
         return items

@@ -1,4 +1,4 @@
-"""Shared database test fixture for the stage-two tests."""
+"""Shared database test fixture for the Lab 3 test suite."""
 
 from __future__ import annotations
 
@@ -37,4 +37,21 @@ class DbTestCase(unittest.TestCase):
         )
         if row is None:
             raise AssertionError(f"SKU not found: {dish_name} {spec_name}")
+        return int(row["id"])
+
+    def user_id(self, username: str) -> int:
+        """Find a seeded user id by username."""
+        row = self.db.query_one("SELECT id FROM users WHERE username = ?", (username,))
+        if row is None:
+            raise AssertionError(f"user not found: {username}")
+        return int(row["id"])
+
+    def address_id(self, customer_id: int) -> int:
+        """Return the first address id for a customer."""
+        row = self.db.query_one(
+            "SELECT id FROM addresses WHERE customer_id = ? ORDER BY id LIMIT 1",
+            (customer_id,),
+        )
+        if row is None:
+            raise AssertionError("address not found")
         return int(row["id"])

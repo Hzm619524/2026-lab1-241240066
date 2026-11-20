@@ -9,6 +9,7 @@ from app.models import Store
 from app.services.address_service import AddressError, AddressService
 from app.services.cart_service import CartError, CartLine, CartService, CartView
 from app.services.catalog_service import CatalogItem, CatalogService
+from app.services.order_service import OrderError
 
 BG = "#F5F6FA"
 CARD = "#FFFFFF"
@@ -560,11 +561,25 @@ class CartFrame(tk.Frame):
         AddressDialog(self, self.addresses, self.app.user.id, self._load)
 
     def _checkout(self) -> None:
+        address = self.addresses.default_address(self.app.user.id)
+        if address is None:
+            messagebox.showinfo("提示", "请先添加收货地址", parent=self)
+            return
+        if not self.view.lines:
+            messagebox.showinfo("提示", "购物车为空", parent=self)
+            return
+        try:
+            order = self.app.orders.create_order(self.app.user.id, address.id)
+        except OrderError as exc:
+            messagebox.showerror("下单失败", str(exc), parent=self)
+            return
         messagebox.showinfo(
-            "下一阶段",
-            "购物车和地址已完成；下单、库存预占和模拟支付将在第三部分实现。",
+            "下单成功",
+            f"订单 {order.order_no} 已创建，金额 ¥{order.total_amount:.2f}。\n"
+            "请在“我的订单”中完成模拟支付。",
             parent=self,
         )
+        self.app.show_customer_orders()
 
 
 class AddressDialog(tk.Toplevel):

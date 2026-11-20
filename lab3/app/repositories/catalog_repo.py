@@ -81,7 +81,8 @@ class CatalogRepository:
             FROM dishes d
             JOIN categories c ON c.id = d.category_id
             JOIN skus s ON s.dish_id = d.id
-            WHERE d.store_id = ? AND d.status = '在售' AND s.status = '在售'
+            WHERE d.store_id = ? AND d.status = '在售'
+              AND s.status IN ('在售', '售罄')
             ORDER BY c.sort, d.id, s.price
             """,
             (store_id,),

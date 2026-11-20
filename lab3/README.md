@@ -22,7 +22,12 @@ https://github.com/Hzm619524/2026-lab1-241240066
 - **店铺分类、菜品、SKU、价格、库存、售罄展示**；
 - **购物车：加购、数量增减、删除、清空、单店限制、费用计算**；
 - **收货地址：列表、新增、手机号/必填校验**；
-- **33 个单元测试**。
+- **下单、价格/地址快照、库存预占、模拟支付**；
+- **顾客订单：支付、取消、订单详情、申请售后**；
+- **商家：接单/拒单/出餐、菜品库存与售罄**；
+- **配送员：配送池抢单、取餐、送达、异常上报**；
+- **平台：店铺审核、用户封禁/解封、售后仲裁、配送异常仲裁、统计、操作日志**；
+- **59 个单元测试**。
 
 ## 运行环境
 
@@ -73,9 +78,7 @@ python -m pytest
 
 ![登录页](docs/login_preview.png)
 
-登录后的角色工作台：
-
-![角色工作台](docs/main_preview.png)
+登录后按角色进入工作台；顾客默认进入店铺浏览。
 
 店铺浏览：
 
@@ -90,6 +93,22 @@ python -m pytest
 ![购物车](docs/cart_preview.png)
 
 ![地址管理](docs/address_preview.png)
+
+顾客订单与售后：
+
+![顾客订单](docs/customer_orders_preview.png)
+
+商家订单处理：
+
+![商家订单](docs/merchant_orders_preview.png)
+
+配送员工作台：
+
+![配送员](docs/courier_preview.png)
+
+平台管理后台：
+
+![管理员](docs/admin_preview.png)
 
 ## 目录结构
 
@@ -109,17 +128,23 @@ lab3/
 │   │   ├── auth_service.py    # 登录、注册、改密
 │   │   ├── catalog_service.py # 店铺浏览与菜单
 │   │   ├── cart_service.py    # 购物车与费用
-│   │   └── address_service.py # 收货地址
+│   │   ├── address_service.py # 收货地址
+│   │   └── order_service.py   # 订单/支付/配送/售后/管理员
 │   └── ui/
 │       ├── login_window.py    # 登录 + 注册对话框
 │       ├── main_window.py     # 角色工作台与页面导航
-│       └── customer_views.py  # 店铺/菜单/购物车/地址界面
+│       ├── customer_views.py  # 店铺/菜单/购物车/地址界面
+│       └── order_views.py     # 订单/商家/配送员/管理员界面
 ├── tests/
 │   ├── support.py
 │   ├── test_auth.py
 │   ├── test_catalog.py
 │   ├── test_cart.py
-│   └── test_address.py
+│   ├── test_address.py
+│   ├── test_order.py
+│   ├── test_fulfillment.py
+│   ├── test_after_sales.py
+│   └── test_admin.py
 └── data/                  # 运行时数据库（不提交）
 ```
 
@@ -137,11 +162,12 @@ deliveries, after_sales, operation_logs, system_config
 
 ## 下一阶段
 
-按实验三计划继续实现：
+主要业务功能已经闭环。后续可继续补充：
 
-1. 下单、价格快照、库存预占、模拟支付；
-2. 订单状态机；
-3. 商家接单/出餐、配送、售后、管理员功能。
+1. 15 分钟支付超时、5 分钟接单超时、24 小时自动确认等定时任务；
+2. 站内通知/消息中心；
+3. 更完整的异常分支、并发压测与界面打磨；
+4. 实验三报告、Git 远程展示和提交压缩包。
 
 ## 说明
 
