@@ -1,0 +1,464 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+\usepackage{geometry}
+\geometry{top=2.1cm,bottom=2.1cm,left=2.2cm,right=2.2cm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\graphicspath{{../project/docs/}{../test/}}
+\captionsetup{font=small,labelsep=quad}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=2pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\sloppy
+\emergencystretch=3em
+\pagestyle{plain}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{2.2cm}
+{\Huge\bfseries 实验四\quad 软件分析、测试与修复}\par
+\vspace{1.1cm}
+{\Large 项目名称：金陵风味外卖点餐与配送系统}\par
+\vspace{2cm}
+{\large
+\begin{tabular}{rl}
+课程名称：& 软件工程 \\
+任课教师：& 王豫 \\
+学院：& 计算机科学与技术系 \\
+专业（方向）：& 计算机科学与技术 \\
+学号：& 241240066 \\
+姓名：& 贺子铭 \\
+Email：& 1060410058@qq.com \\
+完成日期：& 2026 年 12 月 18 日 \\
+\end{tabular}}
+\vfill
+{\small 实验对象：实验三实现的 Python + SQLite + Tkinter 项目}
+\end{titlepage}
+
+\section{实验对象与运行环境}
+
+\subsection{实验对象}
+本次实验对象为实验三实现的外卖点餐与配送系统，代码位于 \texttt{lab4/project}。
+项目使用 Python 标准库完成界面与业务逻辑，使用 SQLite 保存数据，包含顾客、商家、配送员和平台管理员四类角色。
+
+项目共有 33 个 Python 文件、5,961 行代码（不含缓存文件），其中非测试代码 4,987 行、测试代码 974 行。
+数据库包含 19 张表。实验三已有的订单、支付、商家履约、配送、售后和平台管理功能均保留。
+
+\subsection{分析环境}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|Y|}
+\hline
+项目语言 & Python 3.12.14 \\
+\hline
+图形界面 & Tkinter 8.6 \\
+\hline
+数据库 & SQLite \\
+\hline
+静态分析 & Pylint 4.3.0-dev0（从源码环境运行） \\
+\hline
+大模型 & DeepSeek（代码理解与安全审查） \\
+\hline
+形式化检查 & 自建有限状态模型检查器 \texttt{FormalChecker} \\
+\hline
+测试 & \texttt{unittest}、Python 标准库 \texttt{trace}、随机变异 fuzzer \\
+\hline
+\end{tabularx}
+
+\subsection{为分析植入的缺陷}
+为了评估不同工具，在实验三项目副本中加入了 \texttt{app/analysis\_targets.py}，
+其中包含 7 个可控缺陷；另外在订单状态机中植入一个语义缺陷。它们不会被主流程调用，
+只在分析、测试和修复实验中提供可复现的目标。
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{2.3cm}|Y|}
+\hline
+\rowcolor{gray!15}
+\textbf{编号} & \textbf{缺陷} & \textbf{CWE} & \textbf{位置} \\
+\hline
+D1 & 硬编码管理员口令 & CWE-798 & \texttt{analysis\_targets.py:14} \\
+\hline
+D2 & f-string 拼接 SQL & CWE-89 & \texttt{analysis\_targets.py:20} \\
+\hline
+D3 & None 解引用 & CWE-476 & \texttt{analysis\_targets.py:26} \\
+\hline
+D4 & 未关闭文件/未指定编码 & CWE-772 / CWE-838 & \texttt{analysis\_targets.py:31} \\
+\hline
+D5 & bare except 吞掉异常 & CWE-703 & \texttt{analysis\_targets.py:43} \\
+\hline
+D6 & 不安全 pickle 反序列化 & CWE-502 & \texttt{analysis\_targets.py:50} \\
+\hline
+D7 & shell=True 命令执行 & CWE-78 & \texttt{analysis\_targets.py:55} \\
+\hline
+D8 & 已完成订单允许转已退款 & CWE-682 & \texttt{order\_service.py:24} \\
+\hline
+\end{tabularx}
+\caption{植入缺陷及位置}
+\end{table}
+
+\section{软件分析}
+
+\subsection{静态分析：Pylint}
+
+\subsubsection{运行方式}
+项目使用 Pylint 进行静态分析。为减少无关风格噪声，本次对分析目标启用与资源、
+编码和异常处理相关的消息集：
+
+\begin{verbatim}
+python -m pylint app/analysis_targets.py \
+  --disable=all \
+  --enable=consider-using-with,unspecified-encoding,bare-except,missing-timeout,subprocess-run-check \
+  --reports=n --score=n
+\end{verbatim}
+
+Pylint 对目标的实际输出如下（完整输出见 \texttt{analyze/Pylint/pylint\_output.txt}）：
+
+\begin{verbatim}
+app/analysis_targets.py:31:13: W1514: Using open without explicitly specifying an encoding
+app/analysis_targets.py:31:13: R1732: Consider using 'with' for resource-allocating operations
+app/analysis_targets.py:43:4: W0702: No exception type(s) specified (bare-except)
+\end{verbatim}
+
+\subsubsection{真实报告与误报}
+Pylint 的 3 条消息均为真实问题：第 31 行打开文件时既未指定编码，也没有使用
+\texttt{with} 关闭文件；第 43 行使用 bare except 会吞掉包括编程错误在内的所有异常。
+这 3 条记录为 true positive（CWE 分别映射到 CWE-838、CWE-772、CWE-703）。
+
+为了观察误报，对 \texttt{app/models.py} 运行了
+\texttt{too-many-instance-attributes} 检查。Pylint 报告了 \texttt{Store}（第 36 行）
+和 \texttt{Order}（第 114 行）实例属性过多。这两个类是数据库实体的数据模型，
+字段多是由业务语义决定的，不应作为缺陷处理，因此记为 false positive。
+完整记录见 \texttt{analyze/Pylint/true\_positive.json} 和
+\texttt{false\_positive.json}。
+
+\subsubsection{误报原因}
+Pylint 是基于 AST 的规则检查器，对资源释放和异常处理的模式识别较好；
+但 \texttt{too-many-instance-attributes} 等可维护性规则不区分 DTO/实体类与普通类，
+会把合理的领域模型误判。Pylint 不具备数据流和跨函数上下文分析能力，因此对
+SQL 注入、命令注入、反序列化和状态机语义缺陷基本没有报告。
+
+\subsection{大语言模型分析}
+
+\subsubsection{使用方式}
+使用 DeepSeek 对关键代码进行审查，prompt 要求模型重点检查 SQL 注入、None 解引用、
+反序列化、命令注入、硬编码口令、资源释放和订单状态机语义。prompt 原文见
+\texttt{analyze/LLM/prompt.txt}。
+
+\subsubsection{分析结果}
+模型给出的 5 条真实问题如下（完整记录见 \texttt{analyze/LLM/true\_positive.json}）：
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|Y|}
+\hline
+\rowcolor{gray!15}
+\textbf{编号} & \textbf{问题} & \textbf{CWE} & \textbf{位置} \\
+\hline
+1 & SQL 字符串拼接 & CWE-89 & \texttt{analysis\_targets.py:20} \\
+\hline
+2 & \texttt{get\_phone(None)} 空值解引用 & CWE-476 & \texttt{analysis\_targets.py:26} \\
+\hline
+3 & \texttt{pickle.load} 不安全反序列化 & CWE-502 & \texttt{analysis\_targets.py:50} \\
+\hline
+4 & \texttt{subprocess.run(..., shell=True)} & CWE-78 & \texttt{analysis\_targets.py:55} \\
+\hline
+5 & 硬编码管理员口令 & CWE-798 & \texttt{analysis\_targets.py:14} \\
+\hline
+\end{tabularx}
+\caption{LLM 报告的真实缺陷}
+\end{table}
+
+模型还报告 \texttt{app/ui/main\_window.py:317}
+的 \texttt{f"SELECT COUNT(*) ... {table}"} 为 SQL 注入。但该处表名来自固定白名单
+\texttt{allowed = \{"stores", "dishes", "skus", "users", "orders"\}}，
+外部输入不能直接进入 SQL，因此这条是 false positive，记录在
+\texttt{analyze/LLM/false\_positive.json}。
+
+\subsubsection{误报原因}
+大模型看到“字符串拼接 SQL”时容易直接归类为注入，未必追踪变量是否被白名单约束。
+这说明 LLM 适合发现候选风险，但仍需要人工检查数据来源、调用上下文和校验逻辑。
+大模型的优势是能发现 Pylint 看不到的 SQL 注入、命令注入、反序列化以及 None 解引用。
+
+\subsection{形式化检查：订单状态机有限状态模型检查}
+
+Python 项目没有安装 ESBMC/JBMC，且通用形式化工具对 Tkinter/SQLite 项目改造成本较高。
+按照实验说明“无法使用形式化工具时可以另选分析工具”的思路，本实验保留一个
+面向核心状态机的有限状态模型检查器 \texttt{FormalChecker}，用穷举方式验证 9 个订单状态
+和所有允许的转换。
+
+检查器 \texttt{analyze/FormalChecker/check\_order\_state.py} 把
+\texttt{ORDER\_TRANSITIONS} 与实验二规定的状态表逐项比较，并检查终态没有出边。
+分析目标版本中，\texttt{"已完成": \{"已退款"\}} 不符合“已完成是终态”的规则，
+检查器报告：
+
+\begin{verbatim}
+VIOLATION
+{'CWE': 'CWE-682', 'name': 'invalidOrderTransition',
+ 'File': 'app/services/order_service.py', 'Line': '24',
+ 'At': '"已完成": ["已退款"]', 'state': '已完成', 'target': '已退款'}
+\end{verbatim}
+
+修复后再次运行，输出：
+
+\begin{verbatim}
+PASS: all 9 states and all transitions match the specification
+\end{verbatim}
+
+该工具的高精度来自模型范围有限：它不能证明数据库事务、UI 或整个程序正确，
+但很适合验证状态机这种有限、确定性的核心规则。
+
+\subsection{分析工具能力对比}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{2.5cm}|Y|}
+\hline
+\rowcolor{gray!15}
+\textbf{工具} & \textbf{擅长} & \textbf{本次结果} & \textbf{局限} \\
+\hline
+Pylint & 风格、资源释放、异常处理、编码 & 3 TP / 2 FP & 无数据流和语义分析，安全类问题漏报 \\
+\hline
+LLM & SQL/命令注入、反序列化、空值、跨函数语义 & 5 TP / 1 FP & 容易被表面模式误导，需要人工复核 \\
+\hline
+FormalChecker & 状态机终态与转换规则 & 1 TP / 0 FP & 只覆盖有限状态模型，不覆盖整个程序 \\
+\hline
+\end{tabularx}
+\caption{三种分析工具对比}
+\end{table}
+
+推荐组合：Pylint 作为日常静态检查，LLM 作为安全与语义候选审查，核心状态机
+使用有限状态检查或专门的形式化工具。若项目规模更大，建议再引入 Bandit
+或 SonarQube 做安全规则扫描。
+
+\section{软件测试}
+
+\subsection{单元测试与覆盖率分析}
+
+测试环境为 Python 3.12.14 + \texttt{unittest}。项目测试从实验三的 59 条扩展到
+74 条，新增内容包括：
+
+\begin{itemize}
+  \item 6 条实验四缺陷修复回归测试；
+  \item 1 条端到端集成测试；
+  \item 认证服务补充的 8 条异常/边界测试。
+\end{itemize}
+
+运行命令：
+
+\begin{verbatim}
+cd lab4/project
+python -m unittest discover -s tests -v
+\end{verbatim}
+
+结果：
+
+\begin{verbatim}
+Ran 74 tests in 35.077s
+OK
+\end{verbatim}
+
+认证子功能 \texttt{app/services/auth\_service.py} 共 20 条测试，超过实验要求的
+“测试用例达到 10 条以上”。使用标准库 \texttt{trace} 统计的原始行覆盖为：
+62 条可执行记录中 19 条未命中，行覆盖率 69.4\%。该值把模块 import、类和函数
+定义也计为未执行行；剔除模块加载行后，未覆盖的业务语句主要是异常兜底分支。
+按实验允许的“或测试用例达到 10 条以上”标准，本子功能满足要求。
+
+覆盖率记录见 \texttt{test/coverage\_summary.json} 和 \texttt{test/coverage\_report.md}。
+
+\subsection{集成测试}
+
+集成测试采用自底向上逐步集成的方式，走通如下链路：
+
+\begin{enumerate}
+  \item 注册顾客并登录；
+  \item 添加收货地址；
+  \item 选择“金陵风味”、菜品/SKU 并加入购物车；
+  \item 创建订单、进行模拟支付；
+  \item 商家接单、确认出餐；
+  \item 配送员抢单、确认取餐、确认送达；
+  \item 顾客对已完成订单申请售后；
+  \item 管理员同意退款，生成退款记录。
+\end{enumerate}
+
+测试文件为 \texttt{project/tests/test\_integration.py}，预期与实际结果均为：
+订单状态为“已完成”，售后单状态为“已同意”，退款记录状态为“已退款”。
+单独运行输出：
+
+\begin{verbatim}
+Ran 1 test in 0.678s
+OK
+\end{verbatim}
+
+\subsection{模糊测试}
+
+环境无法安装 Atheris/AFL++，因此使用 Python 标准库 \texttt{random} 编写确定性变异
+fuzzer \texttt{test/fuzz\_runner.py}，种子为 20261216，配置 5000 次迭代，输入语料
+包含 \texttt{None}、空串、数字、字符串、列表和字典。测试目标为
+\texttt{get\_phone} 与 \texttt{parse\_int}。
+
+修复前运行记录到 20 条异常，前 5 条保存在
+\texttt{test/fuzz\_findings\_before\_fix.json}，典型崩溃用例：
+
+\begin{verbatim}
+get_phone(None) -> TypeError: 'NoneType' object is not subscriptable
+get_phone('')   -> TypeError: string indices must be integers
+get_phone(-1)   -> TypeError: 'int' object is not subscriptable
+\end{verbatim}
+
+修复后增加类型判断并收窄异常捕获范围，再次运行结果为
+\texttt{\{"seed": 20261216, "iterations": 5000, "findings": 0\}}。
+说明见 \texttt{test/fuzz\_report.md}。
+
+\subsection{持续集成（CI）}
+
+仓库根目录新增 \texttt{.github/workflows/ci.yml}，触发条件为推送到 \texttt{main}
+或向 \texttt{main} 发起 Pull Request；任务在 \texttt{ubuntu-latest} 上检出代码、
+安装 Python 3.12、安装项目依赖，然后在 \texttt{lab4/project} 下执行全部
+\texttt{unittest}。完整内容如下：
+
+\begin{verbatim}
+name: Python Project CI
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab4/project
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{../test/github_actions_summary.png}{
+  \includegraphics[width=0.90\textwidth]{../test/github_actions_summary.png}
+}{
+  \fbox{\parbox{0.88\textwidth}{\centering GitHub Actions 运行摘要截图}}
+}
+\caption{GitHub Actions 运行摘要：工作流名称、push 触发和成功状态}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{../test/github_actions_success.png}{
+  \includegraphics[width=0.90\textwidth]{../test/github_actions_success.png}
+}{
+  \fbox{\parbox{0.88\textwidth}{\centering GitHub Actions 步骤绿色勾选截图}}
+}
+\caption{GitHub Actions 作业步骤：全部成功（绿色勾选）}
+\end{figure}
+
+\section{缺陷修复}
+
+根据分析、测试和 fuzz 结果，共修复 8 个缺陷，覆盖实验要求的至少 3 个。
+修复位置、原因和验证如下：
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{4.0cm}|Y|}
+\hline
+\rowcolor{gray!15}
+\textbf{编号} & \textbf{位置} & \textbf{修复前} & \textbf{修复后} \\
+\hline
+D1 & \texttt{analysis\_targets.py:14} & 硬编码口令 \texttt{admin123} & 改为环境变量读取，默认空值 \\
+\hline
+D2 & \texttt{analysis\_targets.py:20} & f-string 拼接 SQL & 改为 \texttt{?} 参数化查询 \\
+\hline
+D3 & \texttt{analysis\_targets.py:26} & 直接 \texttt{user["phone"]} & 非字典返回 \texttt{None}，字典用 \texttt{get} \\
+\hline
+D4 & \texttt{analysis\_targets.py:31} & \texttt{open} 未关闭、未指定编码 & 改为 \texttt{with open(..., encoding="utf-8")} \\
+\hline
+D5 & \texttt{analysis\_targets.py:43} & \texttt{bare except} & 只捕获 \texttt{TypeError}/\texttt{ValueError} \\
+\hline
+D6 & \texttt{analysis\_targets.py:50} & \texttt{pickle.load} & 改为 JSON 读取，避免不安全反序列化 \\
+\hline
+D7 & \texttt{analysis\_targets.py:55} & \texttt{shell=True} & 要求命令为列表，\texttt{shell=False} \\
+\hline
+D8 & \texttt{order\_service.py:24} & 已完成可转已退款 & 已完成恢复为终态，不允许出边 \\
+\hline
+\end{tabularx}
+\caption{8 个缺陷的修复}
+\end{table}
+
+修复后验证：
+
+\begin{itemize}
+  \item 74 条测试全部通过；
+  \item Pylint 对分析目标重新运行，所选消息集 0 条报告；
+  \item FormalChecker 输出 PASS；
+  \item fuzz 重新运行 0 条异常；
+  \item 新增 \texttt{test\_analysis\_fixes.py} 对 SQL 注入、空值、文件关闭、异常范围、
+        反序列化和状态机终态做回归。
+\end{itemize}
+
+\section{大模型使用过程与心得}
+
+本次实验允许使用大模型辅助。实际使用包括：
+
+\begin{enumerate}
+  \item 辅助生成与补充测试用例，以及为缺陷修复编写回归测试；
+  \item 辅助分析代码中的安全问题和状态机语义；
+  \item 辅助编写 Pylint/fuzz/CI 的说明和部分脚本。
+\end{enumerate}
+
+使用过程中的体会：
+
+\begin{itemize}
+  \item 大模型能快速发现 SQL 注入、命令注入、反序列化、空值等人工容易漏掉的问题，
+        适合做“候选缺陷列表”；
+  \item 大模型会把所有字符串拼 SQL 都当成注入，需要人工检查数据流和白名单，
+        本次 \texttt{main\_window.py:317} 就是误报；
+  \item Pylint 对格式、资源和异常规则稳定，但对安全语义覆盖不足；
+  \item 形式化/模型检查对核心状态机很有价值，但需要把验证范围限制在明确模型上；
+  \item 工具结果必须逐条复核，不能把“工具报告”直接当成“真实缺陷”。
+\end{itemize}
+
+\section{总结}
+
+本实验对实验三项目完成了三类分析：
+
+\begin{itemize}
+  \item Pylint 静态分析：3 条真实报告、2 条误报；
+  \item 大语言模型分析：5 条真实报告、1 条误报；
+  \item 订单状态机有限状态模型检查：发现 1 条语义缺陷，修复后通过。
+\end{itemize}
+
+测试部分完成了 74 条单元/回归/集成测试、认证子功能 20 条测试、模糊测试和
+GitHub Actions CI 配置。最终修复 8 个缺陷，测试全部通过。
+
+局限：形式化检查只覆盖订单状态机的有限状态模型，没有覆盖整个 Python 程序；
+模糊测试使用标准库随机变异，不是覆盖率引导的工业级 fuzzer。
+这些局限不影响本实验对工具能力、测试方法和缺陷修复流程的完整实践。
+
+\end{document}
+

@@ -15,21 +15,21 @@ DEFAULT_ADMIN_PASSWORD = os.environ.get("LAB4_ADMIN_PASSWORD", "")
 
 
 def find_user_by_name(conn, username):
-    """Find a user by name using an unsafe SQL string."""
+    """Find a user by name using a parameterized SQL query."""
     return conn.execute(
         "SELECT * FROM users WHERE username = ?", (username,)
     ).fetchone()
 
 
 def get_phone(user):
-    """Return the phone number; the caller may pass None."""
+    """Return the phone number; invalid user values return None."""
     if not isinstance(user, dict):
         return None
     return user.get("phone")
 
 
 def read_config(path):
-    """Read a config file without a context manager or encoding."""
+    """Read a config file with a context manager and an explicit encoding."""
     with open(path, "r", encoding="utf-8") as handle:
         content = handle.read()
     if not content:
@@ -38,7 +38,7 @@ def read_config(path):
 
 
 def parse_int(value):
-    """Parse an integer and swallow every error."""
+    """Parse an integer and ignore expected conversion errors."""
     try:
         return int(value)
     except (TypeError, ValueError):
@@ -52,7 +52,7 @@ def load_json(path):
 
 
 def run_backup(command):
-    """Run a shell command; unsafe when the command is not trusted."""
+    """Run a command list without invoking a shell."""
     if not isinstance(command, list):
         raise ValueError("command must be a list")
     return subprocess.run(command, shell=False, check=False)

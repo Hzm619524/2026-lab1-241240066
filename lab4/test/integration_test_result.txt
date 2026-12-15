@@ -1,0 +1,6 @@
+test_full_order_lifecycle (tests.test_integration.EndToEndIntegrationTest.test_full_order_lifecycle) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.678s
+
+OK

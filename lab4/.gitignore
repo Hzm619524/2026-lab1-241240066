@@ -2,3 +2,8 @@ tools_src/
 .venv/
 .pylint/
 test/coverage_cover/
+.askpass/
+.chrome_profile*/
+report/*.aux
+report/*.log
+report/*.out
