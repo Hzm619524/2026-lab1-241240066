@@ -1,0 +1,2 @@
+VIOLATION
+{'CWE': 'CWE-682', 'name': 'invalidOrderTransition', 'File': 'app/services/order_service.py', 'Line': '24', 'At': '"已完成": [\'已退款\']', 'state': '已完成', 'target': '已退款'}

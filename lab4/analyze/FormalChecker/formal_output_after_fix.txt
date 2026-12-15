@@ -1,0 +1,1 @@
+PASS: all 9 states and all transitions match the specification

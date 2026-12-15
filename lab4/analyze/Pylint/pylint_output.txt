@@ -1,0 +1,6 @@
+************* Module app.analysis_targets
+app\analysis_targets.py:31:13: W1514: Using open without explicitly specifying an encoding (unspecified-encoding)
+Unable to create directory C:\Users\lenovo\AppData\Local\pylint\pylint\Cache
+app\analysis_targets.py:31:13: R1732: Consider using 'with' for resource-allocating operations (consider-using-with)
+app\analysis_targets.py:43:4: W0702: No exception type(s) specified (bare-except)
+Unable to create file C:\Users\lenovo\AppData\Local\pylint\pylint\Cache\app.analysis_targets_1.stats: [Errno 2] No such file or directory: 'C:\\Users\\lenovo\\AppData\\Local\\pylint\\pylint\\Cache\\app.analysis_targets_1.stats'

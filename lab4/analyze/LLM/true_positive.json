@@ -1,0 +1,37 @@
+{
+  "1": {
+    "CWE": "CWE-89",
+    "name": "SQLInjection",
+    "File": "app/analysis_targets.py",
+    "Line": "20",
+    "At": "f\"SELECT * FROM users WHERE username = '{username}'\""
+  },
+  "2": {
+    "CWE": "CWE-476",
+    "name": "NullPointerDereference",
+    "File": "app/analysis_targets.py",
+    "Line": "26",
+    "At": "return user[\"phone\"]"
+  },
+  "3": {
+    "CWE": "CWE-502",
+    "name": "UnsafeDeserialization",
+    "File": "app/analysis_targets.py",
+    "Line": "50",
+    "At": "return pickle.load(handle)"
+  },
+  "4": {
+    "CWE": "CWE-78",
+    "name": "OSCommandInjection",
+    "File": "app/analysis_targets.py",
+    "Line": "55",
+    "At": "return subprocess.run(command, shell=True, check=False)"
+  },
+  "5": {
+    "CWE": "CWE-798",
+    "name": "HardcodedPassword",
+    "File": "app/analysis_targets.py",
+    "Line": "14",
+    "At": "DEFAULT_ADMIN_PASSWORD = \"admin123\""
+  }
+}

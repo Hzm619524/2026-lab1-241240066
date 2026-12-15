@@ -1,0 +1,23 @@
+{
+  "1": {
+    "CWE": "CWE-838",
+    "name": "unspecified-encoding",
+    "File": "app/analysis_targets.py",
+    "Line": "31",
+    "At": "handle = open(path, \"r\")"
+  },
+  "2": {
+    "CWE": "CWE-772",
+    "name": "consider-using-with",
+    "File": "app/analysis_targets.py",
+    "Line": "31",
+    "At": "handle = open(path, \"r\")"
+  },
+  "3": {
+    "CWE": "CWE-703",
+    "name": "bare-except",
+    "File": "app/analysis_targets.py",
+    "Line": "43",
+    "At": "except:"
+  }
+}

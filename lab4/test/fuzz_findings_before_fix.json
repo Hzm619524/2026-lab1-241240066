@@ -1,0 +1,32 @@
+[
+  {
+    "iteration": 0,
+    "target": "get_phone",
+    "input": "''",
+    "error": "TypeError(\"string indices must be integers, not 'str'\")"
+  },
+  {
+    "iteration": 1,
+    "target": "get_phone",
+    "input": "-1",
+    "error": "TypeError(\"'int' object is not subscriptable\")"
+  },
+  {
+    "iteration": 2,
+    "target": "get_phone",
+    "input": "0",
+    "error": "TypeError(\"'int' object is not subscriptable\")"
+  },
+  {
+    "iteration": 3,
+    "target": "get_phone",
+    "input": "'123'",
+    "error": "TypeError(\"string indices must be integers, not 'str'\")"
+  },
+  {
+    "iteration": 4,
+    "target": "get_phone",
+    "input": "None",
+    "error": "TypeError(\"'NoneType' object is not subscriptable\")"
+  }
+]

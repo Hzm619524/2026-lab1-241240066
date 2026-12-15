@@ -1,0 +1,9 @@
+{
+  "1": {
+    "CWE": "CWE-89",
+    "name": "SQLInjectionFalseAlarm",
+    "File": "app/ui/main_window.py",
+    "Line": "317",
+    "At": "row = self.db.query_one(f\"SELECT COUNT(*) AS total FROM {table}\")"
+  }
+}

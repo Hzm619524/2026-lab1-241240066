@@ -1,0 +1,4 @@
+# 运行时只使用 Python 标准库（sqlite3、tkinter、hashlib）。
+# 以下为测试与代码风格检查工具，可按需安装。
+pytest>=8.0
+pylint>=3.0

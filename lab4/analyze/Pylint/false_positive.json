@@ -1,0 +1,16 @@
+{
+  "1": {
+    "CWE": "N/A",
+    "name": "too-many-instance-attributes",
+    "File": "app/models.py",
+    "Line": "36",
+    "At": "class Store:"
+  },
+  "2": {
+    "CWE": "N/A",
+    "name": "too-many-instance-attributes",
+    "File": "app/models.py",
+    "Line": "114",
+    "At": "class Order:"
+  }
+}

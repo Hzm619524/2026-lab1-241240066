@@ -1,0 +1,7 @@
+{
+  "module": "app/services/auth_service.py",
+  "tests": 20,
+  "executable_lines": 62,
+  "missed_lines": 19,
+  "line_coverage_percent": 69.4
+}

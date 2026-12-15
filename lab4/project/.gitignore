@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+data/*.db
+data/*.db-*
+.pytest_cache/
+.pylint.d/
