@@ -1,0 +1,31 @@
+{
+  "tool": "Pylint",
+  "version": "4.2.0",
+  "command": "python -m pylint app",
+  "score": "9.77/10",
+  "messages_total": 55,
+  "severity": {
+    "convention": 9,
+    "refactor": 45,
+    "warning": 1,
+    "error": 0,
+    "fatal": 0
+  },
+  "by_code": {
+    "C0301": 2,
+    "C0302": 1,
+    "C0305": 4,
+    "C0415": 2,
+    "R0401": 1,
+    "R0801": 10,
+    "R0902": 18,
+    "R0904": 1,
+    "R0912": 1,
+    "R0913": 5,
+    "R0914": 3,
+    "R0917": 5,
+    "R1714": 1,
+    "W0611": 1
+  },
+  "note": "最终修复版本的复核结果；均为风格/结构类提示，无安全类 E/F 级问题。"
+}

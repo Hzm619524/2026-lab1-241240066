@@ -64,7 +64,7 @@ Email：& 1060410058@qq.com \\
 \hline
 数据库 & SQLite \\
 \hline
-静态分析 & Pylint 4.3.0-dev0（从源码环境运行） \\
+静态分析 & Pylint 4.3.0-dev0（分析阶段）；Pylint 4.2.0（修复后本地复核） \\
 \hline
 大模型 & DeepSeek（代码理解与安全审查） \\
 \hline
@@ -147,6 +147,28 @@ Pylint 是基于 AST 的规则检查器，对资源释放和异常处理的模�
 但 \texttt{too-many-instance-attributes} 等可维护性规则不区分 DTO/实体类与普通类，
 会把合理的领域模型误判。Pylint 不具备数据流和跨函数上下文分析能力，因此对
 SQL 注入、命令注入、反序列化和状态机语义缺陷基本没有报告。
+
+\subsubsection{修复后全项目 Pylint 复核}
+
+在本地 Python 虚拟环境中安装 \texttt{Pylint 4.2.0} 后，对修复后的最终项目执行全量扫描：
+
+\begin{verbatim}
+cd lab4/project
+python -m pylint app
+\end{verbatim}
+
+结果为 55 条消息、评分 9.77/10；其中约定类（C）9 条、重构类（R）45 条、
+警告类（W）1 条，没有错误（E）和致命（F）级消息。主要类型是
+\texttt{too-many-instance-attributes}（18 条）、\texttt{duplicate-code}（10 条）、
+\texttt{too-many-arguments}（5 条）和 \texttt{too-many-positional-arguments}（5 条），
+另有 2 条行过长、4 条文件尾空行、2 条函数内导入（用于避免 Tkinter 循环导入）、
+1 条循环导入提示。完整输出见
+\texttt{analyze/Pylint/pylint\_output\_full\_after\_fix.txt}，汇总见
+\texttt{analyze/Pylint/post\_fix\_full\_summary.json}。
+
+这些消息属于风格、复杂度和结构类提示，不是实验四修复的注入缺陷；部分
+\texttt{too-many-instance-attributes} 和 \texttt{duplicate-code} 仍属于误报或
+可接受的权衡。修复后的测试仍全部通过，安全类缺陷在目标代码中已消除。
 
 \subsection{大语言模型分析}
 
@@ -414,7 +436,8 @@ D8 & \texttt{order\_service.py:24} & 已完成可转已退款 & 已完成恢复�
 
 \begin{itemize}
   \item 74 条测试全部通过；
-  \item Pylint 对分析目标重新运行，所选消息集 0 条报告；
+  \item Pylint 对分析目标重新运行，所选消息集 0 条报告；对最终项目全量扫描
+        55 条风格/结构提示、评分 9.77/10，无 E/F 级消息；
   \item FormalChecker 输出 PASS；
   \item fuzz 重新运行 0 条异常；
   \item 新增 \texttt{test\_analysis\_fixes.py} 对 SQL 注入、空值、文件关闭、异常范围、
@@ -461,4 +484,3 @@ GitHub Actions CI 配置。最终修复 8 个缺陷，测试全部通过。
 这些局限不影响本实验对工具能力、测试方法和缺陷修复流程的完整实践。
 
 \end{document}
-

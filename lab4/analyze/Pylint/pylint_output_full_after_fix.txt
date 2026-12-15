@@ -1,0 +1,222 @@
+************* Module app.db
+app\db.py:369:0: C0301: Line too long (102/100) (line-too-long)
+app\db.py:244:4: R0914: Too many local variables (39/15) (too-many-locals)
+************* Module app.models
+app\models.py:36:0: R0902: Too many instance attributes (10/7) (too-many-instance-attributes)
+app\models.py:74:0: R0902: Too many instance attributes (8/7) (too-many-instance-attributes)
+app\models.py:88:0: R0902: Too many instance attributes (9/7) (too-many-instance-attributes)
+app\models.py:114:0: R0902: Too many instance attributes (14/7) (too-many-instance-attributes)
+app\models.py:134:0: R0902: Too many instance attributes (9/7) (too-many-instance-attributes)
+app\models.py:200:0: R0902: Too many instance attributes (10/7) (too-many-instance-attributes)
+************* Module app.services.address_service
+app\services\address_service.py:46:4: R0913: Too many arguments (8/5) (too-many-arguments)
+app\services\address_service.py:46:4: R0917: Too many positional arguments (8/5) (too-many-positional-arguments)
+************* Module app.services.cart_service
+app\services\cart_service.py:16:0: R0902: Too many instance attributes (10/7) (too-many-instance-attributes)
+************* Module app.services.catalog_service
+app\services\catalog_service.py:13:0: R0902: Too many instance attributes (10/7) (too-many-instance-attributes)
+************* Module app.services.order_service
+app\services\order_service.py:486:0: C0301: Line too long (102/100) (line-too-long)
+app\services\order_service.py:1:0: C0302: Too many lines in module (1035/1000) (too-many-lines)
+app\services\order_service.py:42:0: R0902: Too many instance attributes (20/7) (too-many-instance-attributes)
+app\services\order_service.py:68:0: R0902: Too many instance attributes (10/7) (too-many-instance-attributes)
+app\services\order_service.py:108:4: R0913: Too many arguments (9/5) (too-many-arguments)
+app\services\order_service.py:108:4: R0917: Too many positional arguments (9/5) (too-many-positional-arguments)
+app\services\order_service.py:138:4: R0913: Too many arguments (7/5) (too-many-arguments)
+app\services\order_service.py:138:4: R0917: Too many positional arguments (7/5) (too-many-positional-arguments)
+app\services\order_service.py:239:4: R0914: Too many local variables (22/15) (too-many-locals)
+app\services\order_service.py:239:4: R0912: Too many branches (14/12) (too-many-branches)
+app\services\order_service.py:83:0: R0904: Too many public methods (28/20) (too-many-public-methods)
+************* Module app.ui.customer_views
+app\ui\customer_views.py:706:0: C0305: Trailing newlines (trailing-newlines)
+app\ui\customer_views.py:24:0: R0913: Too many arguments (6/5) (too-many-arguments)
+app\ui\customer_views.py:24:0: R0917: Too many positional arguments (6/5) (too-many-positional-arguments)
+app\ui\customer_views.py:43:0: R0913: Too many arguments (6/5) (too-many-arguments)
+app\ui\customer_views.py:43:0: R0917: Too many positional arguments (6/5) (too-many-positional-arguments)
+app\ui\customer_views.py:86:0: R0902: Too many instance attributes (9/7) (too-many-instance-attributes)
+app\ui\customer_views.py:206:0: R0902: Too many instance attributes (14/7) (too-many-instance-attributes)
+app\ui\customer_views.py:232:4: R0914: Too many local variables (16/15) (too-many-locals)
+app\ui\customer_views.py:328:15: R1714: Consider merging these comparisons with 'in' by using 'selected not in ('全部', item.category_name)'. Use a set instead if elements are hashable. (consider-using-in)
+app\ui\customer_views.py:382:0: R0902: Too many instance attributes (13/7) (too-many-instance-attributes)
+************* Module app.ui.login_window
+app\ui\login_window.py:280:0: C0305: Trailing newlines (trailing-newlines)
+app\ui\login_window.py:190:8: C0415: Import outside toplevel (app.ui.main_window.MainWindow) (import-outside-toplevel)
+************* Module app.ui.main_window
+app\ui\main_window.py:325:0: C0305: Trailing newlines (trailing-newlines)
+app\ui\main_window.py:43:0: R0902: Too many instance attributes (12/7) (too-many-instance-attributes)
+app\ui\main_window.py:321:8: C0415: Import outside toplevel (app.ui.login_window.LoginWindow) (import-outside-toplevel)
+************* Module app.ui.order_views
+app\ui\order_views.py:957:0: C0305: Trailing newlines (trailing-newlines)
+app\ui\order_views.py:97:0: R0902: Too many instance attributes (11/7) (too-many-instance-attributes)
+app\ui\order_views.py:272:0: R0902: Too many instance attributes (10/7) (too-many-instance-attributes)
+app\ui\order_views.py:525:0: R0902: Too many instance attributes (8/7) (too-many-instance-attributes)
+app\ui\order_views.py:684:0: R0902: Too many instance attributes (20/7) (too-many-instance-attributes)
+app\ui\order_views.py:9:0: W0611: Unused ORANGE imported from app.ui.customer_views (unused-import)
+app\ui\order_views.py:1:0: R0801: Similar lines in 2 files
+==app.models:[120:132]
+==app.services.order_service:[50:60]
+    address_snapshot: str
+    status: str
+    items_amount: float
+    packaging_fee: float
+    delivery_fee: float
+    total_amount: float
+    created_at: str
+    paid_at: str | None = None
+    completed_at: str | None = None
+    version: int = 0
+
+ (duplicate-code)
+app\ui\order_views.py:1:0: R0801: Similar lines in 2 files
+==app.services.cart_service:[188:200]
+==app.services.order_service:[556:568]
+==app.services.order_service:[715:727]
+==app.services.order_service:[756:773]
+==app.services.order_service:[920:932]
+==app.services.order_service:[978:990]
+                )
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def merchant_stock(self, merchant_id: int) -> list[sqlite3.Row]:
+        """Return SKUs belonging to a merchant's stores."""
+        conn = self.db.connect()
+        try: (duplicate-code)
+app\ui\order_views.py:1:0: R0801: Similar lines in 2 files
+==app.services.cart_service:[189:200]
+==app.services.order_service:[511:522]
+==app.services.order_service:[534:545]
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def prepare_order(self, merchant_id: int, order_id: int) -> None:
+        """Mark an order as prepared and put it into the delivery pool."""
+        conn = self.db.connect()
+        try: (duplicate-code)
+app\ui\order_views.py:1:0: R0801: Similar lines in 2 files
+==app.services.cart_service:[188:198]
+==app.services.order_service:[392:402]
+==app.services.order_service:[689:698]
+==app.services.order_service:[789:799]
+==app.services.order_service:[833:843]
+==app.services.order_service:[948:958]
+            )
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def after_sales_list(self, status: str | None = None) -> list[AfterSalesView]:
+        """Return after-sales cases with display context.""" (duplicate-code)
+app\ui\order_views.py:1:0: R0801: Similar lines in 2 files
+==app.ui.customer_views:[163:172]
+==app.ui.order_views:[162:171]
+==app.ui.order_views:[327:336]
+==app.ui.order_views:[481:490]
+        self.status_var = tk.StringVar()
+        tk.Label(
+            self, textvariable=self.status_var, bg=BG, fg=MUTED,
+            font=("Microsoft YaHei", 9), anchor="w",
+        ).pack(fill="x", pady=(6, 0))
+
+    def _load(self) -> None:
+        for item in self.tree.get_children():
+            self.tree.delete(item) (duplicate-code)
+app\ui\order_views.py:1:0: R0801: Similar lines in 2 files
+==app.ui.customer_views:[415:424]
+==app.ui.order_views:[136:145]
+==app.ui.order_views:[304:313]
+==app.ui.order_views:[460:469]
+        ):
+            self.tree.heading(column, text=title)
+            self.tree.column(column, width=width, anchor="w")
+        self.tree.pack(side="left", fill="both", expand=True, padx=(10, 0), pady=10)
+        scroll = ttk.Scrollbar(list_card, orient="vertical", command=self.tree.yview)
+        scroll.pack(side="right", fill="y", pady=10, padx=(0, 8))
+        self.tree.configure(yscrollcommand=scroll.set)
+
+        actions = tk.Frame(self, bg=BG) (duplicate-code)
+app\ui\order_views.py:1:0: R0801: Similar lines in 3 files
+==app.db:[236:245]
+==app.services.cart_service:[189:198]
+==app.services.order_service:[393:402]
+==app.services.order_service:[460:468]
+==app.services.order_service:[511:520]
+==app.services.order_service:[534:543]
+==app.services.order_service:[557:566]
+==app.services.order_service:[690:698]
+==app.services.order_service:[716:725]
+==app.services.order_service:[736:745]
+==app.services.order_service:[757:771]
+==app.services.order_service:[790:799]
+==app.services.order_service:[834:843]
+==app.services.order_service:[921:930]
+==app.services.order_service:[949:958]
+==app.services.order_service:[979:988]
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def remove_item(self, customer_id: int, sku_id: int) -> None:
+        """Remove one SKU from the cart.""" (duplicate-code)
+app\ui\order_views.py:1:0: R0801: Similar lines in 4 files
+==app.db:[237:245]
+==app.repositories.user_repo:[93:98]
+==app.services.cart_service:[190:198]
+==app.services.order_service:[394:402]
+==app.services.order_service:[461:468]
+==app.services.order_service:[512:520]
+==app.services.order_service:[535:543]
+==app.services.order_service:[558:566]
+==app.services.order_service:[691:698]
+==app.services.order_service:[717:725]
+==app.services.order_service:[737:745]
+==app.services.order_service:[758:771]
+==app.services.order_service:[791:799]
+==app.services.order_service:[835:843]
+==app.services.order_service:[922:930]
+==app.services.order_service:[950:958]
+==app.services.order_service:[980:988]
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close() (duplicate-code)
+app\ui\order_views.py:1:0: R0801: Similar lines in 2 files
+==app.ui.customer_views:[163:170]
+==app.ui.order_views:[569:577]
+        self.status_var = tk.StringVar()
+        tk.Label(
+            self, textvariable=self.status_var, bg=BG, fg=MUTED,
+            font=("Microsoft YaHei", 9), anchor="w",
+        ).pack(fill="x", pady=(6, 0))
+
+    def _load(self) -> None: (duplicate-code)
+app\ui\order_views.py:1:0: R0801: Similar lines in 2 files
+==app.ui.customer_views:[438:443]
+==app.ui.order_views:[41:46]
+            bg=CARD,
+            fg=TEXT,
+            justify="left",
+            anchor="w",
+            font=("Microsoft YaHei", 10), (duplicate-code)
+app\ui\order_views.py:1:0: R0401: Cyclic import (app.ui.login_window -> app.ui.main_window) (cyclic-import)
+
+----------------------------------------------------------------------
+Your code has been rated at 9.77/10 -- below fail-under threshold (10)
+
+Unable to create directory C:\Users\lenovo\AppData\Local\pylint\pylint\Cache
+Unable to create file C:\Users\lenovo\AppData\Local\pylint\pylint\Cache\app_1.stats: [Errno 2] No such file or directory: 'C:\\Users\\lenovo\\AppData\\Local\\pylint\\pylint\\Cache\\app_1.stats'
