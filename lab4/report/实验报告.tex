@@ -2,6 +2,7 @@
 \usepackage{geometry}
 \geometry{top=2.1cm,bottom=2.1cm,left=2.2cm,right=2.2cm}
 \usepackage{graphicx}
+\usepackage{fvextra}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
@@ -115,20 +116,25 @@ D8 & 已完成订单允许转已退款 & CWE-682 & \texttt{order\_service.py:24}
 项目使用 Pylint 进行静态分析。为减少无关风格噪声，本次对分析目标启用与资源、
 编码和异常处理相关的消息集：
 
-\begin{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
 python -m pylint app/analysis_targets.py \
   --disable=all \
-  --enable=consider-using-with,unspecified-encoding,bare-except,missing-timeout,subprocess-run-check \
+  --enable=consider-using-with,unspecified-encoding,\
+           bare-except,missing-timeout,\
+           subprocess-run-check \
   --reports=n --score=n
-\end{verbatim}
+\end{Verbatim}
 
 Pylint 对目标的实际输出如下（完整输出见 \texttt{analyze/Pylint/pylint\_output.txt}）：
 
-\begin{verbatim}
-app/analysis_targets.py:31:13: W1514: Using open without explicitly specifying an encoding
-app/analysis_targets.py:31:13: R1732: Consider using 'with' for resource-allocating operations
-app/analysis_targets.py:43:4: W0702: No exception type(s) specified (bare-except)
-\end{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
+app/analysis_targets.py:31:13: W1514: Using open without
+  explicitly specifying an encoding
+app/analysis_targets.py:31:13: R1732: Consider using 'with' for
+  resource-allocating operations
+app/analysis_targets.py:43:4: W0702: No exception type(s) specified
+  (bare-except)
+\end{Verbatim}
 
 \subsubsection{真实报告与误报}
 Pylint 的 3 条消息均为真实问题：第 31 行打开文件时既未指定编码，也没有使用
@@ -152,10 +158,10 @@ SQL 注入、命令注入、反序列化和状态机语义缺陷基本没有报�
 
 在本地 Python 虚拟环境中安装 \texttt{Pylint 4.2.0} 后，对修复后的最终项目执行全量扫描：
 
-\begin{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
 cd lab4/project
 python -m pylint app
-\end{verbatim}
+\end{Verbatim}
 
 结果为 55 条消息、评分 9.77/10；其中约定类（C）9 条、重构类（R）45 条、
 警告类（W）1 条，没有错误（E）和致命（F）级消息。主要类型是
@@ -225,18 +231,18 @@ Python 项目没有安装 ESBMC/JBMC，且通用形式化工具对 Tkinter/SQLit
 分析目标版本中，\texttt{"已完成": \{"已退款"\}} 不符合“已完成是终态”的规则，
 检查器报告：
 
-\begin{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
 VIOLATION
 {'CWE': 'CWE-682', 'name': 'invalidOrderTransition',
  'File': 'app/services/order_service.py', 'Line': '24',
  'At': '"已完成": ["已退款"]', 'state': '已完成', 'target': '已退款'}
-\end{verbatim}
+\end{Verbatim}
 
 修复后再次运行，输出：
 
-\begin{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
 PASS: all 9 states and all transitions match the specification
-\end{verbatim}
+\end{Verbatim}
 
 该工具的高精度来自模型范围有限：它不能证明数据库事务、UI 或整个程序正确，
 但很适合验证状态机这种有限、确定性的核心规则。
@@ -280,17 +286,17 @@ FormalChecker & 状态机终态与转换规则 & 1 TP / 0 FP & 只覆盖有限�
 
 运行命令：
 
-\begin{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
 cd lab4/project
 python -m unittest discover -s tests -v
-\end{verbatim}
+\end{Verbatim}
 
 结果：
 
-\begin{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
 Ran 74 tests in 30.265s
 OK
-\end{verbatim}
+\end{Verbatim}
 
 认证子功能 \texttt{app/services/auth\_service.py} 共 20 条测试，超过实验要求的
 “测试用例达到 10 条以上”。使用标准库 \texttt{trace} 统计的原始行覆盖为：
@@ -319,10 +325,10 @@ OK
 订单状态为“已完成”，售后单状态为“已同意”，退款记录状态为“已退款”。
 单独运行输出：
 
-\begin{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
 Ran 1 test in 0.678s
 OK
-\end{verbatim}
+\end{Verbatim}
 
 \subsection{模糊测试}
 
@@ -334,11 +340,11 @@ OK
 修复前运行记录到 20 条异常，前 5 条保存在
 \texttt{test/fuzz\_findings\_before\_fix.json}，典型崩溃用例：
 
-\begin{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
 get_phone(None) -> TypeError: 'NoneType' object is not subscriptable
 get_phone('')   -> TypeError: string indices must be integers
 get_phone(-1)   -> TypeError: 'int' object is not subscriptable
-\end{verbatim}
+\end{Verbatim}
 
 修复后增加类型判断并收窄异常捕获范围，再次运行结果为
 \texttt{\{"seed": 20261216, "iterations": 5000, "findings": 0\}}。
@@ -350,19 +356,19 @@ get_phone(-1)   -> TypeError: 'int' object is not subscriptable
 \texttt{test/atheris/fuzz\_target.py} 对修复后的
 \texttt{parse\_int}、\texttt{get\_phone} 进行覆盖率引导模糊测试：
 
-\begin{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
 source ~/atheris-venv/bin/activate
 cd lab1/lab4/test/atheris
 bash run_atheris.sh
-\end{verbatim}
+\end{Verbatim}
 
 本次运行 61 秒，共执行 19,067,266 次，覆盖率 \texttt{cov: 5}，
 \texttt{ft: 5}，没有发现崩溃。输出片段：
 
-\begin{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
 #19067266 DONE cov: 5 ft: 5 corp: 2/3b ...
 Done 19067266 runs in 61 second(s)
-\end{verbatim}
+\end{Verbatim}
 
 该补充测试只覆盖两个纯 Python 函数，不覆盖 Tkinter 界面和 SQLite 业务流程；
 最终版本已修复 \texttt{get\_phone(None)} 缺陷，所以 0 崩溃与修复结果一致。
@@ -378,7 +384,7 @@ Python 外卖项目的业务代码，且未产生项目相关崩溃，因此不�
 安装 Python 3.12、安装项目依赖，然后在 \texttt{lab4/project} 下执行全部
 \texttt{unittest}。完整内容如下：
 
-\begin{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
 name: Python Project CI
 on:
   push:
@@ -404,7 +410,7 @@ jobs:
           pip install -r requirements.txt
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
-\end{verbatim}
+\end{Verbatim}
 
 \begin{figure}[H]
 \centering
@@ -511,3 +517,5 @@ GitHub Actions CI 配置。最终修复 8 个缺陷，测试全部通过。
 这些局限不影响本实验对工具能力、测试方法和缺陷修复流程的完整实践。
 
 \end{document}
+
+
