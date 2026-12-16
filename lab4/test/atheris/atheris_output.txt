@@ -1,0 +1,27 @@
+INFO: Instrumenting app
+INFO: Instrumenting app.analysis_targets
+INFO: Instrumenting json
+INFO: Instrumenting json.decoder
+INFO: Instrumenting json.scanner
+INFO: Instrumenting json.encoder
+INFO: Instrumenting subprocess
+INFO: Instrumenting locale
+INFO: Instrumenting signal
+INFO: Instrumenting selectors
+INFO: Using built-in libfuzzer
+WARNING: Failed to find function "__sanitizer_acquire_crash_state".
+WARNING: Failed to find function "__sanitizer_print_stack_trace".
+WARNING: Failed to find function "__sanitizer_set_death_callback".
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 262153912
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: A corpus is not provided, starting from an empty corpus
+#2	INITED cov: 4 ft: 4 corp: 1/1b exec/s: 0 rss: 46Mb
+#6	NEW    cov: 5 ft: 5 corp: 2/3b lim: 4 exec/s: 0 rss: 46Mb L: 2/2 MS: 4 ChangeByte-ShuffleBytes-ChangeByte-CopyPart-
+#1048576	pulse  cov: 5 ft: 5 corp: 2/3b lim: 4096 exec/s: 349525 rss: 46Mb
+#2097152	pulse  cov: 5 ft: 5 corp: 2/3b lim: 4096 exec/s: 349525 rss: 46Mb
+#4194304	pulse  cov: 5 ft: 5 corp: 2/3b lim: 4096 exec/s: 322638 rss: 46Mb
+#8388608	pulse  cov: 5 ft: 5 corp: 2/3b lim: 4096 exec/s: 322638 rss: 46Mb
+#16777216	pulse  cov: 5 ft: 5 corp: 2/3b lim: 4096 exec/s: 316551 rss: 46Mb
+#19067266	DONE   cov: 5 ft: 5 corp: 2/3b lim: 4096 exec/s: 312578 rss: 46Mb
+Done 19067266 runs in 61 second(s)

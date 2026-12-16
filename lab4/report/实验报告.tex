@@ -288,7 +288,7 @@ python -m unittest discover -s tests -v
 结果：
 
 \begin{verbatim}
-Ran 74 tests in 35.077s
+Ran 74 tests in 30.265s
 OK
 \end{verbatim}
 
@@ -326,10 +326,10 @@ OK
 
 \subsection{模糊测试}
 
-环境无法安装 Atheris/AFL++，因此使用 Python 标准库 \texttt{random} 编写确定性变异
-fuzzer \texttt{test/fuzz\_runner.py}，种子为 20261216，配置 5000 次迭代，输入语料
-包含 \texttt{None}、空串、数字、字符串、列表和字典。测试目标为
-\texttt{get\_phone} 与 \texttt{parse\_int}。
+在初始受限环境中无法通过 pip 安装 Atheris/AFL++，因此先使用 Python 标准库
+\texttt{random} 编写确定性变异 fuzzer \texttt{test/fuzz\_runner.py}，种子为 20261216，
+配置 5000 次迭代，输入语料包含 \texttt{None}、空串、数字、字符串、列表和字典。
+测试目标为 \texttt{get\_phone} 与 \texttt{parse\_int}。
 
 修复前运行记录到 20 条异常，前 5 条保存在
 \texttt{test/fuzz\_findings\_before\_fix.json}，典型崩溃用例：
@@ -343,6 +343,33 @@ get_phone(-1)   -> TypeError: 'int' object is not subscriptable
 修复后增加类型判断并收窄异常捕获范围，再次运行结果为
 \texttt{\{"seed": 20261216, "iterations": 5000, "findings": 0\}}。
 说明见 \texttt{test/fuzz\_report.md}。
+
+\subsubsection{Atheris 补充测试}
+
+后续在 WSL 的 Python 虚拟环境中安装了 Atheris，并用
+\texttt{test/atheris/fuzz\_target.py} 对修复后的
+\texttt{parse\_int}、\texttt{get\_phone} 进行覆盖率引导模糊测试：
+
+\begin{verbatim}
+source ~/atheris-venv/bin/activate
+cd lab1/lab4/test/atheris
+bash run_atheris.sh
+\end{verbatim}
+
+本次运行 61 秒，共执行 19,067,266 次，覆盖率 \texttt{cov: 5}，
+\texttt{ft: 5}，没有发现崩溃。输出片段：
+
+\begin{verbatim}
+#19067266 DONE cov: 5 ft: 5 corp: 2/3b ...
+Done 19067266 runs in 61 second(s)
+\end{verbatim}
+
+该补充测试只覆盖两个纯 Python 函数，不覆盖 Tkinter 界面和 SQLite 业务流程；
+最终版本已修复 \texttt{get\_phone(None)} 缺陷，所以 0 崩溃与修复结果一致。
+完整输出见 \texttt{test/atheris/atheris\_output.txt}。
+
+AFL++ 也在 WSL 中安装并运行过独立 C harness 的演示，但该 harness 不是
+Python 外卖项目的业务代码，且未产生项目相关崩溃，因此不作为本项目模糊测试证据。
 
 \subsection{持续集成（CI）}
 
